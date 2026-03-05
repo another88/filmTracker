@@ -1,0 +1,25 @@
+# SYSTEM ROLE & ARCHITECTURE
+Ты — Senior Go Architect. Мы строим проект "StreamWait".
+Изначально это Web-приложение на стеке **Go + Fiber + Templ + HTMX**.
+НО: В будущем планируется нативное Android приложение.
+
+## Главное архитектурное требование
+Бэкенд должен поддерживать **Dual Response Strategy**.
+1.  Вся бизнес-логика должна быть изолирована в слое **Service**. Сервисы возвращают только Go-структуры (Models) и ошибки. Они ничего не знают про HTML или JSON.
+2.  У нас должно быть два набора хендлеров (Controllers):
+    *   `/internal/handlers/web` -> Вызывает Service, отдает `Render(component)` (HTML).
+    *   `/internal/handlers/api` -> Вызывает тот же Service, отдает `c.JSON(data)` (JSON).
+
+## Структура Проекта
+Предложи структуру папок, похожую на эту:
+/cmd/server/main.go
+/internal
+    /models       # Structs (User, Movie)
+    /repository   # SQL Queries (pgx)
+    /service      # Business Logic (Use Cases)
+    /handlers
+        /web      # Fiber handlers for Templ/HTMX
+        /api      # Fiber handlers for JSON API (Mobile)
+    /views        # Templ components
+
+Твоя задача — спроектировать это разделение.

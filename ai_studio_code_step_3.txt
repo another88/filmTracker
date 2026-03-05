@@ -1,0 +1,26 @@
+# HANDLERS IMPLEMENTATION (Web vs API)
+
+Теперь самое интересное. Реализуем два типа ответов для одной и той же логики.
+
+## 1. Web Handler (HTMX/Templ)
+Файл: `/internal/handlers/web/movie.go`
+*   Функция `HandleSearch(c *fiber.Ctx)`:
+    1.  Вызывает `service.SearchMovies(q)`.
+    2.  Если ошибка -> рендерит компонент `ErrorAlert`.
+    3.  Если успех -> рендерит компонент `views.SearchResults(movies)`.
+
+## 2. API Handler (JSON for Android)
+Файл: `/internal/handlers/api/movie.go`
+*   Функция `HandleSearch(c *fiber.Ctx)`:
+    1.  Вызывает `service.SearchMovies(q)`.
+    2.  Если ошибка -> возвращает JSON `{ "error": "..." }` со статусом 500.
+    3.  Если успех -> возвращает JSON `{ "data": [ ... ] }` со статусом 200.
+
+## 3. Routing (Fiber)
+В `main.go` настрой группы роутов:
+*   `app.Get("/search", webHandler.Search)` -> для браузера.
+*   `app.Get("/api/v1/search", apiHandler.Search)` -> для Android.
+
+## ЗАДАЧА ДЛЯ TEBE (Go):
+1.  Напиши код для обоих хендлеров.
+2.  Покажи, как это соединить в `main.go`.

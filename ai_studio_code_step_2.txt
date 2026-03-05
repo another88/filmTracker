@@ -1,0 +1,18 @@
+# SERVICE LAYER IMPLEMENTATION
+
+Напиши реализацию Сервисного слоя. Он должен быть "agnostic" (не зависеть от веб-фреймворка).
+
+## 1. MovieService Interface
+Создай интерфейс `MovieService` с методами:
+*   `SearchMovies(query string) ([]models.Movie, error)`
+*   `AddToWatchlist(userID int, movieID int) error`
+*   `GetWatchlist(userID int) ([]models.Movie, error)`
+
+## 2. Implementation
+Реализуй этот сервис.
+*   Внутри он должен обращаться к `Repository` (БД) и `TMDBClient` (внешний API).
+*   Логика кэширования (проверка наличия фильма в БД перед запросом к API) должна быть ЗДЕСЬ, а не в хендлерах.
+
+## ЗАДАЧА ДЛЯ TEBE (Go):
+1.  Напиши код `internal/service/movie_service.go`.
+2.  Покажи, как внедрить зависимости (Dependency Injection) для этого сервиса.

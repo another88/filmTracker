@@ -1,0 +1,25 @@
+2026/02/21 17:39:32 ✅ Connected to PostgreSQL
+2026/02/21 17:39:32 🚀 StreamWait starting on port 3000
+
+ ┌───────────────────────────────────────────────────┐ 
+ │                    StreamWait                     │ 
+ │                   Fiber v2.52.5                   │ 
+ │               http://127.0.0.1:3000               │ 
+ │       (bound on host 0.0.0.0 and port 3000)       │ 
+ │                                                   │ 
+ │ Handlers ............ 49  Processes ........... 1 │ 
+ │ Prefork ....... Disabled  PID ............. 41471 │ 
+ └───────────────────────────────────────────────────┘ 
+
+17:39:35 | 404 |      29.876µs | GET /tv
+17:39:36 | 404 |       6.464µs | GET /tv
+17:39:36 | 404 |       8.585µs | GET /tv
+17:39:39 | 200 |     6.50532ms | GET /
+2026/02/21 17:39:53 upcoming releases error: get upcoming movies: tmdb discover request: Get "https://api.themoviedb.org/3/discover/movie?api_key=19544d72146f70769551f123ba89e874&include_adult=false&language=ru-RU&page=1&release_date.gte=2026-02-21&release_date.lte=2026-08-21&sort_by=primary_release_date.asc": dial tcp [::1]:443: connect: connection refused
+17:39:53 | 200 |   49.391942ms | GET /upcoming
+2026/02/21 17:39:54 upcoming releases error: get upcoming movies: tmdb discover request: Get "https://api.themoviedb.org/3/discover/movie?api_key=19544d72146f70769551f123ba89e874&include_adult=false&language=ru-RU&page=1&release_date.gte=2026-02-21&release_date.lte=2026-08-21&sort_by=primary_release_date.asc": dial tcp [::1]:443: connect: connection refused
+17:39:54 | 200 |    3.410554ms | GET /upcoming
+2026/02/21 17:43:23 upcoming releases error: get upcoming movies: tmdb discover request: Get "https://api.themoviedb.org/3/discover/movie?api_key=19544d72146f70769551f123ba89e874&include_adult=false&language=ru-RU&page=1&release_date.gte=2026-02-21&release_date.lte=2026-08-21&sort_by=primary_release_date.asc": dial tcp [::1]:443: connect: connection refused
+17:43:23 | 200 |  146.052046ms | GET /upcoming
+2026/02/21 17:43:28 upcoming releases error: get upcoming movies: tmdb discover request: Get "https://api.themoviedb.org/3/discover/movie?api_key=19544d72146f70769551f123ba89e874&include_adult=false&language=ru-RU&page=1&release_date.gte=2026-02-21&release_date.lte=2026-08-21&sort_by=primary_release_date.asc": dial tcp [::1]:443: connect: connection refused
+17:43:28 | 200 |    5.203752ms | GET /upcoming

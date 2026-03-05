@@ -1,0 +1,107 @@
+package views
+
+import "github.com/another/streamwait/internal/models"
+
+templ Layout(title string) {
+	@LayoutWithUser(title, nil)
+}
+
+templ LayoutWithUser(title string, user *models.User) {
+	<!DOCTYPE html>
+	<html lang="ru" class="dark">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+		<title>{ title } — StreamWait</title>
+		<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>"/>
+		<script src="https://unpkg.com/htmx.org@2.0.3"></script>
+		<link rel="stylesheet" href="/static/css/style.css"/>
+		<link rel="preconnect" href="https://fonts.googleapis.com"/>
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+	</head>
+	<body>
+		<nav class="navbar">
+			<div class="container nav-content">
+				<a href="/" class="logo">
+					<span class="logo-icon">🎬</span>
+					<span class="logo-text">StreamWait</span>
+				</a>
+				<button class="mobile-menu-btn" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">
+					<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+				</button>
+				<div class="nav-links">
+					<div class="nav-dropdown">
+						<a href="/movies" class="nav-link nav-dropdown-trigger">
+							<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line><line x1="17" y1="17" x2="22" y2="17"></line></svg>
+							Фильмы
+							<svg class="dropdown-arrow" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+						</a>
+						<div class="nav-dropdown-menu">
+							<a href="/movies?tab=trending" class="dropdown-item">
+								<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+								Сейчас в тренде
+							</a>
+							<a href="/movies?tab=upcoming" class="dropdown-item">
+								<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+								Скоро выйдут
+							</a>
+						</div>
+					</div>
+					<div class="nav-dropdown">
+						<a href="/tv" class="nav-link nav-dropdown-trigger">
+							<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg>
+							Сериалы
+							<svg class="dropdown-arrow" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+						</a>
+						<div class="nav-dropdown-menu">
+							<a href="/tv?tab=trending" class="dropdown-item">
+								<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+								Сейчас в тренде
+							</a>
+							<a href="/tv?tab=upcoming" class="dropdown-item">
+								<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+								Скоро выйдут
+							</a>
+						</div>
+					</div>
+					if user != nil {
+						<a href="/watchlist" class="nav-link">
+							<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+							Мой список
+						</a>
+						@UserNav(user)
+					} else {
+						<a href="/login" class="nav-link">Войти</a>
+						<a href="/register" class="btn btn-primary btn-sm">Регистрация</a>
+					}
+				</div>
+			</div>
+		</nav>
+		<main class="main-content">
+			<div class="container">
+				{ children... }
+			</div>
+		</main>
+		<footer class="footer">
+			<div class="container">
+				<div class="footer-content">
+					<div class="footer-brand">
+						<span class="footer-logo">🎬 StreamWait</span>
+						<p>Отслеживание фильмов и сериалов</p>
+					</div>
+					<div class="footer-links">
+						<a href="/movies?tab=trending">Фильмы в тренде</a>
+						<a href="/tv?tab=trending">Сериалы в тренде</a>
+						<a href="/movies?tab=upcoming">Скоро в кино</a>
+						<a href="/tv?tab=upcoming">Новые сериалы</a>
+					</div>
+				</div>
+				<div class="footer-bottom">
+					<p>StreamWait &copy; 2026</p>
+				</div>
+			</div>
+		</footer>
+	</body>
+	</html>
+}

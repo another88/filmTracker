@@ -1,0 +1,84 @@
+package views
+
+import (
+	"fmt"
+	"github.com/another/streamwait/internal/models"
+)
+
+templ WatchlistPage(user *models.User, movies []models.Movie) {
+	@LayoutWithUser("Мой список", user) {
+		<section class="page-header">
+			<h1 class="page-title">Мой список отслеживания</h1>
+			<p class="page-subtitle">Фильмы и сериалы, которые вы ждёте</p>
+		</section>
+		<section id="watchlist-content">
+			@WatchlistContent(movies)
+		</section>
+	}
+}
+
+templ WatchlistContent(movies []models.Movie) {
+	if len(movies) == 0 {
+		<div class="empty-state">
+			<div class="empty-icon">📋</div>
+			<h2>Список пуст</h2>
+			<p>Начните добавлять фильмы и сериалы из поиска</p>
+			<a href="/" class="btn btn-primary">Перейти к поиску</a>
+		</div>
+	} else {
+		<div class="movie-grid">
+			for _, movie := range movies {
+				@WatchlistCard(movie)
+			}
+		</div>
+	}
+}
+
+templ WatchlistCard(movie models.Movie) {
+	<div class="movie-card" id={ fmt.Sprintf("watchlist-item-%d", movie.ID) }>
+		<div class="movie-poster">
+			if movie.PosterPath != "" {
+				<img
+					src={ fmt.Sprintf("https://image.tmdb.org/t/p/w300%s", movie.PosterPath) }
+					alt={ movie.Title }
+					loading="lazy"
+				/>
+			} else {
+				<div class="no-poster">
+					<span>🎬</span>
+				</div>
+			}
+			<div class="movie-badge">
+				if movie.MediaType == "tv" {
+					<span class="badge badge-tv">Сериал</span>
+				} else {
+					<span class="badge badge-movie">Фильм</span>
+				}
+			</div>
+		</div>
+		<div class="movie-info">
+			<h3 class="movie-title">{ movie.Title }</h3>
+			<div class="movie-meta">
+				if movie.ReleaseDate != "" {
+					<span class="movie-year">{ movie.ReleaseDate[:minLen(4, len(movie.ReleaseDate))] }</span>
+				}
+				if movie.VoteAverage > 0 {
+					<span class="movie-rating">⭐ { fmt.Sprintf("%.1f", movie.VoteAverage) }</span>
+				}
+			</div>
+			<button
+				class="btn btn-danger btn-remove"
+				hx-delete={ fmt.Sprintf("/watchlist/remove?movie_id=%d", movie.ID) }
+				hx-target={ fmt.Sprintf("#watchlist-item-%d", movie.ID) }
+				hx-swap="outerHTML swap:300ms"
+				hx-confirm="Удалить из списка?"
+			>
+				<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					<polyline points="3 6 5 6 21 6"></polyline>
+					<path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+				</svg>
+				Удалить
+			</button>
+		</div>
+	</div>
+}

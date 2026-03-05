@@ -1,0 +1,46 @@
+package views
+
+import "github.com/another/streamwait/internal/models"
+
+templ UpcomingPage(user *models.User, upcomingMovies []models.Movie, upcomingTV []models.Movie) {
+	@LayoutWithUser("Скоро выйдут", user) {
+		<section class="page-header">
+			<h1 class="page-title">Скоро выйдут</h1>
+			<p class="page-subtitle">Релизы фильмов и сериалов на ближайшие 6 месяцев</p>
+		</section>
+
+		<section class="upcoming-section">
+			<h2 class="upcoming-title">Фильмы</h2>
+			if len(upcomingMovies) == 0 {
+				<div class="empty-state">
+					<div class="empty-icon">🎬</div>
+					<h2>Нет премьер</h2>
+					<p>Пока нет ближайших релизов фильмов.</p>
+				</div>
+			} else {
+				<div class="movie-grid">
+					for _, movie := range upcomingMovies {
+						@MovieCard(movie)
+					}
+				</div>
+			}
+		</section>
+
+		<section class="upcoming-section">
+			<h2 class="upcoming-title">Сериалы</h2>
+			if len(upcomingTV) == 0 {
+				<div class="empty-state">
+					<div class="empty-icon">📺</div>
+					<h2>Нет премьер</h2>
+					<p>Пока нет ближайших релизов сериалов.</p>
+				</div>
+			} else {
+				<div class="movie-grid">
+					for _, tv := range upcomingTV {
+						@MovieCard(tv)
+					}
+				</div>
+			}
+		</section>
+	}
+}

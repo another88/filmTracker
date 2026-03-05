@@ -1,0 +1,97 @@
+package views
+
+import (
+	"fmt"
+
+	"github.com/another/streamwait/internal/models"
+)
+
+templ MoviesPage(
+	user *models.User, 
+	movies []models.Movie, 
+	activeTab string,
+	page int,
+) {
+	@LayoutWithUser("Фильмы", user) {
+		<section class="content-header">
+			<div class="content-header-icon">🎬</div>
+			<h1 class="content-title">Фильмы</h1>
+			<p class="content-subtitle">Трендовые фильмы и ближайшие премьеры</p>
+		</section>
+
+		<section class="content-section">
+			<!-- Tabs -->
+			<div class="tabs-container">
+				<a href="/movies?tab=trending&page=1"
+				   class={ "tab " + cond(activeTab == "trending", "active", "") }
+				   hx-get="/movies/fragment?tab=trending&page=1"
+				   hx-target="#movies-grid"
+				   hx-swap="innerHTML"
+				   hx-push-url="/movies?tab=trending&page=1">
+					<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+					Сейчас в тренде
+				</a>
+				<a href="/movies?tab=upcoming&page=1"
+				   class={ "tab " + cond(activeTab == "upcoming", "active", "") }
+				   hx-get="/movies/fragment?tab=upcoming&page=1"
+				   hx-target="#movies-grid"
+				   hx-swap="innerHTML"
+				   hx-push-url="/movies?tab=upcoming&page=1">
+					<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+					Скоро выйдут
+				</a>
+			</div>
+
+			if activeTab == "upcoming" {
+				<div class="tab-description">
+					<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+					Фильмы, которые выйдут в ближайшие 6 месяцев
+				</div>
+			}
+
+			<!-- Movie Grid + Pagination (replaced together on pagination) -->
+			<div id="movies-content">
+				@MovieGridFragment(movies, activeTab, page)
+			</div>
+		</section>
+	}
+}
+
+templ MovieGridFragment(movies []models.Movie, activeTab string, page int) {
+	if len(movies) == 0 {
+		<div class="empty-state">
+			<div class="empty-icon">🎬</div>
+			<h2>Нет фильмов</h2>
+			<p>По вашему запросу ничего не найдено.</p>
+		</div>
+	} else {
+		<div class="movie-grid">
+			for _, movie := range movies {
+				@MovieCard(movie)
+			}
+		</div>
+		<div class="pagination">
+			if page > 1 {
+				<a href={ fmt.Sprintf("/movies?tab=%s&page=%d", activeTab, page-1) }
+				   class="btn btn-secondary"
+				   hx-get={ fmt.Sprintf("/movies/fragment?tab=%s&page=%d", activeTab, page-1) }
+				   hx-target="#movies-content"
+				   hx-swap="innerHTML"
+				   hx-push-url={ fmt.Sprintf("/movies?tab=%s&page=%d", activeTab, page-1) }>
+					<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+					Назад
+				</a>
+			}
+			<span class="page-info">Страница { fmt.Sprintf("%d", page) }</span>
+			<a href={ fmt.Sprintf("/movies?tab=%s&page=%d", activeTab, page+1) }
+			   class="btn btn-secondary"
+			   hx-get={ fmt.Sprintf("/movies/fragment?tab=%s&page=%d", activeTab, page+1) }
+			   hx-target="#movies-content"
+			   hx-swap="innerHTML"
+			   hx-push-url={ fmt.Sprintf("/movies?tab=%s&page=%d", activeTab, page+1) }>
+				Вперед
+				<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+			</a>
+		</div>
+	}
+}

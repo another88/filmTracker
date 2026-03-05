@@ -1,0 +1,199 @@
+package views
+
+import (
+	"fmt"
+	"github.com/another/streamwait/internal/models"
+	"github.com/another/streamwait/internal/tmdb"
+)
+
+templ ErrorAlert(message string) {
+	<div class="alert alert-error" role="alert">
+		<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="alert-icon">
+			<circle cx="12" cy="12" r="10"></circle>
+			<line x1="12" y1="8" x2="12" y2="12"></line>
+			<line x1="12" y1="16" x2="12.01" y2="16"></line>
+		</svg>
+		<span>{ message }</span>
+	</div>
+}
+
+templ SuccessAlert(message string) {
+	<div class="alert alert-success" role="alert">
+		<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="alert-icon">
+			<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+			<polyline points="22 4 12 14.01 9 11.01"></polyline>
+		</svg>
+		<span>{ message }</span>
+	</div>
+}
+
+templ AddedToWatchlist() {
+	<button class="btn btn-success btn-add" disabled>
+		<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+			<polyline points="20 6 9 17 4 12"></polyline>
+		</svg>
+		В списке
+	</button>
+}
+
+templ RemovedFromWatchlist() {
+	<div class="removed-item"></div>
+}
+
+// Helper functions for templates
+
+func containsInt(slice []int, val int) bool {
+	for _, item := range slice {
+		if item == val {
+			return true
+		}
+	}
+	return false
+}
+
+func intSliceToString(slice []int) string {
+	if len(slice) == 0 {
+		return ""
+	}
+	result := ""
+	for i, v := range slice {
+		if i > 0 {
+			result += ","
+		}
+		result += fmt.Sprintf("%d", v)
+	}
+	return result
+}
+
+func toggleIntInSlice(slice []int, val int) string {
+	if containsInt(slice, val) {
+		// Remove
+		result := make([]int, 0)
+		for _, item := range slice {
+			if item != val {
+				result = append(result, item)
+			}
+		}
+		return intSliceToString(result)
+	}
+	// Add
+	slice = append(slice, val)
+	return intSliceToString(slice)
+}
+
+func cond[T any](b bool, a T, b2 T) T {
+	if b {
+		return a
+	}
+	return b2
+}
+
+templ MovieModal(movie models.Movie, cast []tmdb.CastMember) {
+	<div class="modal-backdrop" id="movie-modal" onclick="document.getElementById('movie-modal').remove()">
+		<div class="modal-content" onclick="event.stopPropagation()">
+			<button class="modal-close" onclick="document.getElementById('movie-modal').remove()">
+				<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					<line x1="18" y1="6" x2="6" y2="18"></line>
+					<line x1="6" y1="6" x2="18" y2="18"></line>
+				</svg>
+			</button>
+			
+			<div class="modal-body">
+				<div class="modal-poster">
+					if movie.PosterPath != "" {
+						<img
+							src={ fmt.Sprintf("https://image.tmdb.org/t/p/w500%s", movie.PosterPath) }
+							alt={ movie.Title }
+						/>
+					} else {
+						<div class="modal-no-poster">
+							<span>🎬</span>
+						</div>
+					}
+					<div class="modal-badge">
+						if movie.MediaType == "tv" {
+							<span class="badge badge-tv">Сериал</span>
+						} else {
+							<span class="badge badge-movie">Фильм</span>
+						}
+					</div>
+				</div>
+				
+				<div class="modal-info">
+					<h2 class="modal-title">{ movie.Title }</h2>
+					
+					<div class="modal-meta">
+						if movie.ReleaseDate != "" {
+							<span class="modal-year">
+								<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+									<line x1="16" y1="2" x2="16" y2="6"></line>
+									<line x1="8" y1="2" x2="8" y2="6"></line>
+									<line x1="3" y1="10" x2="21" y2="10"></line>
+								</svg>
+								{ movie.ReleaseDate }
+							</span>
+						}
+						if movie.VoteAverage > 0 {
+							<span class="modal-rating">
+								<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+								</svg>
+								{ fmt.Sprintf("%.1f", movie.VoteAverage) }
+							</span>
+						}
+					</div>
+					
+					if movie.Overview != "" {
+						<div class="modal-overview">
+							<h3>Описание</h3>
+							<p>{ movie.Overview }</p>
+						</div>
+					}
+					
+					if len(cast) > 0 {
+						<div class="modal-cast">
+							<h3>В ролях</h3>
+							<div class="cast-list">
+								for _, member := range cast {
+									<div class="cast-member">
+										if member.ProfilePath != "" {
+											<img
+												src={ fmt.Sprintf("https://image.tmdb.org/t/p/w185%s", member.ProfilePath) }
+												alt={ member.Name }
+												class="cast-photo"
+											/>
+										} else {
+											<div class="cast-photo cast-no-photo">👤</div>
+										}
+										<div class="cast-info">
+											<span class="cast-name">{ member.Name }</span>
+											if member.Character != "" {
+												<span class="cast-character">{ member.Character }</span>
+											}
+										</div>
+									</div>
+								}
+							</div>
+						</div>
+					}
+
+					<div class="modal-actions">
+						<button
+							class="btn btn-primary btn-modal-add"
+							hx-post={ fmt.Sprintf("/watchlist/add?tmdb_id=%d&type=%s", movie.TMDBID, movie.MediaType) }
+							hx-target=".btn-modal-add"
+							hx-swap="outerHTML"
+						>
+							<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<line x1="12" y1="5" x2="12" y2="19"></line>
+								<line x1="5" y1="12" x2="19" y2="12"></line>
+							</svg>
+							Добавить в отслеживание
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+}
